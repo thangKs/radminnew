@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadminNew</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #192234;
+      --border: #25324a;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --radius: 9px;
+      --mono: "Cascadia Code", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 11px;
+      color: #fff;
+    }
+
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
+    .dot.on { background: var(--green); box-shadow: 0 0 7px var(--green); }
+    .dot.wait { background: var(--amber); }
+
+    main {
+      width: 100%;
+      margin: 0;
+      padding: 8px 10px 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 12px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--panel-2); color: var(--text); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 400px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .mono { font-family: var(--mono); }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 12px;
+      gap: 8px;
+    }
+
+    button { font-family: inherit; }
+    button.primary {
+      background: var(--accent);
+      color: #06131f;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    button.danger {
+      background: var(--red-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    button.ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    button.quit-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.quit-btn:hover { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+
+    .error-banner {
+      background: var(--red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      display: none;
+    }
+
+    /* Saved Rooms */
+    .saved-list {
+      display: grid;
+      gap: 6px;
+    }
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+    .saved-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .saved-name {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .saved-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .saved-btns { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Active Room */
+    .room-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .room-title { font-size: 17px; font-weight: 700; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .chip strong { font-family: var(--mono); color: var(--accent); }
+
+    .mini-stats {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 6px 10px;
+      background: var(--bg);
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 8px 8px;
+      border-bottom: 1px solid rgba(37, 50, 74, 0.5);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-p2p { background: var(--green-bg); color: var(--green); }
+    .badge-relay { background: var(--amber-bg); color: var(--amber); }
+    .badge-self { background: rgba(56, 189, 248, 0.14); color: var(--accent); }
+    .badge-wait { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+
+    .ping-good { color: var(--green); font-weight: 700; font-family: var(--mono); }
+    .ping-mid { color: var(--amber); font-weight: 700; font-family: var(--mono); }
+    .ping-bad { color: var(--red); font-weight: 700; font-family: var(--mono); }
+
+    /* Collapsible Log */
+    .log-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .log-box {
+      margin-top: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      max-height: 130px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background: var(--green);
+      color: #052e16;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: 0.18s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">RN</div>
+      <span>RadminNew</span>
+    </div>
+    <div class="hdr-right">
+      <div class="status-pill">
+        <span id="hdrDot" class="dot"></span>
+        <span id="hdrStatus">Chưa kết nối</span>
+      </div>
+      <button class="quit-btn" onclick="quitApp()" title="Tắt hoàn toàn ứng dụng">Thoát</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="errorBanner" class="error-banner"></div>
+
+    <!-- CONNECT PANEL -->
+    <section id="connectCard" class="card">
+      <div class="tabs">
+        <button id="tabCreate" class="tab active" onclick="setMode('create')">Tạo phòng</button>
+        <button id="tabJoin" class="tab" onclick="setMode('join')">Vào phòng</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <div>
+          <label>Tên của bạn</label>
+          <input id="inpUsername" placeholder="VD: thangks" />
+        </div>
+        <div>
+          <label>Chế độ</label>
+          <select id="selConnMode" onchange="toggleServerInput()">
+            <option value="p2p_auto">⚡ P2P IPv6+IPv4 (Không Server)</option>
+            <option value="custom_server">Server riêng (VPS / LAN)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="serverAddrRow" class="hidden" style="margin-bottom: 10px;">
+        <label>Địa chỉ Server (Render.com / VPS)</label>
+        <input id="inpServer" class="mono" placeholder="VD: radminnew-relay.onrender.com" />
+      </div>
+
+      <div id="createFields" class="grid-2">
+        <div>
+          <label>Tên phòng</label>
+          <input id="inpRoomName" placeholder="VD: AOE tối nay..." />
+        </div>
+        <div>
+          <label>Mật khẩu (tùy chọn)</label>
+          <input id="inpCreatePass" type="password" placeholder="Để trống nếu không cần" />
+        </div>
+      </div>
+
+      <div id="joinFields" class="grid-2 hidden">
+        <div>
+          <label>Mã phòng</label>
+          <input id="inpRoomCode" class="mono" placeholder="VD: RN-4K9PX" style="text-transform:uppercase" />
+        </div>
+        <div>
+          <label>Mật khẩu phòng</label>
+          <input id="inpJoinPass" type="password" placeholder="Để trống nếu không có" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btnSubmit" class="primary" onclick="submitConnect()">Tạo phòng & Kết nối</button>
+      </div>
+    </section>
+
+    <!-- SAVED ROOMS PANEL -->
+    <section id="savedCard" class="card hidden">
+      <div class="section-head">
+        <span>Phòng đã lưu</span>
+        <span style="font-weight:400;font-size:11px">Bấm 1 lần để vào lại nhanh</span>
+      </div>
+      <div id="savedList" class="saved-list"></div>
+    </section>
+
+    <!-- ACTIVE ROOM PANEL -->
+    <section id="roomCard" class="card hidden">
+      <div class="room-top">
+        <div id="roomTitle" class="room-title">—</div>
+        <button class="danger" onclick="leaveRoom()">Rời phòng</button>
+      </div>
+
+      <div class="chips">
+        <div class="chip">
+          <span>Mã phòng:</span>
+          <strong id="lblRoomCode">—</strong>
+          <button class="ghost" onclick="copyText(currentState.room_code, 'Đã copy mã phòng!')">Copy</button>
+        </div>
+        <div class="chip">
+          <span>IP ảo:</span>
+          <strong id="lblMyIp">—</strong>
+          <button class="ghost" onclick="copyText(currentState.my_virtual_ip, 'Đã copy IP ảo!')">Copy</button>
+        </div>
+      </div>
+
+      <div class="mini-stats">
+        <span id="lblTunStatus">—</span>
+        <span>Broadcast: <strong style="color:var(--green)">Bật</strong></span>
+        <span id="lblTraffic" class="mono">0 B / 0 B</span>
+      </div>
+
+      <div class="section-head">
+        <span>Người chơi (<span id="lblPeerCount">0</span>)</span>
+        <span style="font-weight:400;font-size:11px">Nhập IP 10.66.0.x vào game LAN</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Tên</th>
+            <th>IP ảo</th>
+            <th>Kết nối</th>
+            <th>Ping</th>
+            <th style="text-align:right"></th>
+          </tr>
+        </thead>
+        <tbody id="peerTbody"></tbody>
+      </table>
+    </section>
+
+    <!-- COLLAPSIBLE LOG PANEL -->
+    <section class="card" style="padding: 10px 14px;">
+      <div class="log-toggle" onclick="toggleLogs()">
+        <span id="logToggleLabel">▸ Nhật ký kết nối</span>
+        <span id="lblPublicUdp" class="mono" style="font-weight:400;font-size:11px"></span>
+      </div>
+      <div id="logBox" class="log-box hidden"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">Đã copy!</div>
+
+  <script>
+    let mode = 'create';
+    let currentState = null;
+    let logsOpen = false;
+    let pendingSavePass = '';
+    let pendingSaveMode = 'p2p_auto';
+    let pendingSaveServer = '';
+
+    const $ = id => document.getElementById(id);
+
+    function setMode(m) {
+      mode = m;
+      $('tabCreate').classList.toggle('active', m === 'create');
+      $('tabJoin').classList.toggle('active', m === 'join');
+      $('createFields').classList.toggle('hidden', m !== 'create');
+      $('joinFields').classList.toggle('hidden', m !== 'join');
+      $('btnSubmit').textContent = m === 'create' ? 'Tạo phòng & Kết nối' : 'Vào phòng ngay';
+    }
+
+    function toggleServerInput() {
+      const isCustom = $('selConnMode').value === 'custom_server';
+      $('serverAddrRow').classList.toggle('hidden', !isCustom);
+      localStorage.setItem('rn_conn_mode', $('selConnMode').value);
+    }
+
+    function toggleLogs() {
+      logsOpen = !logsOpen;
+      $('logBox').classList.toggle('hidden', !logsOpen);
+      $('logToggleLabel').textContent = (logsOpen ? '▾' : '▸') + ' Nhật ký kết nối';
+    }
+
+    function fmtBytes(b) {
+      if (b < 1024) return b + ' B';
+      if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+      return (b / 1048576).toFixed(2) + ' MB';
+    }
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1600);
+    }
+
+    function copyText(text, msg) {
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => showToast(msg));
+    }
+
+    // --- Saved Rooms (localStorage) ---
+    function getSavedRooms() {
+      try {
+        return JSON.parse(localStorage.getItem('rn_saved_rooms') || '[]');
+      } catch { return []; }
+    }
+
+    function saveRoomEntry(room) {
+      if (!room.room_code) return;
+      let list = getSavedRooms().filter(r => r.room_code !== room.room_code);
+      list.unshift(room);
+      if (list.length > 8) list = list.slice(0, 8);
+      localStorage.setItem('rn_saved_rooms', JSON.stringify(list));
+      renderSavedRooms();
+    }
+
+    function deleteSavedRoom(code) {
+      const list = getSavedRooms().filter(r => r.room_code !== code);
+      localStorage.setItem('rn_saved_rooms', JSON.stringify(list));
+      renderSavedRooms();
+    }
+
+    function renderSavedRooms() {
+      const list = getSavedRooms();
+      const card = $('savedCard');
+      const box = $('savedList');
+      const show = list.length > 0 && (!currentState || !currentState.connected);
+      card.classList.toggle('hidden', !show);
+      if (!show) return;
+
+      box.innerHTML = '';
+      for (const r of list) {
+        const div = document.createElement('div');
+        div.className = 'saved-item';
+        const modeTag = r.mode === 'custom_server' ? `Server ${r.server_addr || ''}` : 'P2P';
+        div.innerHTML = `
+          <div class="saved-meta">
+            <span class="saved-name">${escapeHtml(r.room_name || r.room_code)}</span>
+            <span class="saved-sub">
+              <span class="mono" style="color:var(--accent)">${escapeHtml(r.room_code)}</span>
+              <span>• ${escapeHtml(modeTag)}</span>
+              ${r.password ? '<span>• 🔒</span>' : ''}
+            </span>
+          </div>
+          <div class="saved-btns">
+            <button class="ghost" onclick="quickJoin('${escapeHtml(r.room_code)}')">Vào lại</button>
+            <button class="ghost" onclick="deleteSavedRoom('${escapeHtml(r.room_code)}')" title="Xóa">×</button>
+          </div>
+        `;
+        box.appendChild(div);
+      }
+    }
+
+    async function quickJoin(code) {
+      const r = getSavedRooms().find(x => x.room_code === code);
+      if (!r) return;
+      const username = $('inpUsername').value.trim() || localStorage.getItem('rn_username') || 'Player';
+      pendingSavePass = r.password || '';
+      pendingSaveMode = r.mode || 'p2p_auto';
+      pendingSaveServer = r.server_addr || '';
+      await fetch('/api/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: pendingSaveMode,
+          server_addr: pendingSaveServer,
+          username,
+          room_code: r.room_code,
+          password: pendingSavePass
+        })
+      });
+    }
+
+    async function submitConnect() {
+      const username = $('inpUsername').value.trim() || 'Player';
+      const connMode = $('selConnMode').value || 'p2p_auto';
+      const server_addr = $('inpServer').value.trim() || '127.0.0.1:7331';
+      localStorage.setItem('rn_username', username);
+      localStorage.setItem('rn_server', server_addr);
+
+      pendingSaveMode = connMode;
+      pendingSaveServer = server_addr;
+      pendingSavePass = mode === 'create' ? $('inpCreatePass').value : $('inpJoinPass').value;
+
+      $('btnSubmit').disabled = true;
+      try {
+        if (mode === 'create') {
+          await fetch('/api/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: connMode,
+              server_addr,
+              username,
+              room_name: $('inpRoomName').value.trim(),
+              password: pendingSavePass
+            })
+          });
+        } else {
+          await fetch('/api/join', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: connMode,
+              server_addr,
+              username,
+              room_code: $('inpRoomCode').value.trim().toUpperCase(),
+              password: pendingSavePass
+            })
+          });
+        }
+      } finally {
+        $('btnSubmit').disabled = false;
+      }
+    }
+
+    async function leaveRoom() {
+      await fetch('/api/leave', { method: 'POST' });
+    }
+
+    async function quitApp() {
+      try { await fetch('/api/quit', { method: 'POST' }); } catch {}
+      window.close();
+    }
+
+    function render(s) {
+      const wasConnected = currentState && currentState.connected;
+      currentState = s;
+
+      // Auto-save room when newly connected
+      if (s.connected && s.room_code && (!wasConnected || currentState.room_code !== s.room_code)) {
+        saveRoomEntry({
+          room_code: s.room_code,
+          room_name: s.room_name || s.room_code,
+          password: pendingSavePass,
+          mode: pendingSaveMode,
+          server_addr: pendingSaveServer
+        });
+      }
+
+      const dot = $('hdrDot');
+      dot.className = 'dot ' + (s.connected ? 'on' : s.connecting ? 'wait' : '');
+      $('hdrStatus').textContent = s.connected
+        ? `${s.room_code} • ${s.my_virtual_ip}`
+        : s.connecting ? 'Đang nối...' : 'Chưa kết nối';
+
+      const err = $('errorBanner');
+      if (s.last_error) {
+        err.textContent = s.last_error;
+        err.style.display = 'block';
+      } else {
+        err.style.display = 'none';
+      }
+
+      $('connectCard').classList.toggle('hidden', s.connected);
+      $('roomCard').classList.toggle('hidden', !s.connected);
+      $('btnSubmit').disabled = s.connecting;
+      renderSavedRooms();
+
+      if (s.connected) {
+        $('roomTitle').textContent = s.room_name || s.room_code;
+        $('lblRoomCode').textContent = s.room_code || '—';
+        $('lblMyIp').textContent = s.my_virtual_ip || '—';
+        $('lblTunStatus').textContent = s.tun_active ? 'Card ảo: Hoạt động' : s.tun_status;
+        $('lblTunStatus').style.color = s.tun_active ? 'var(--green)' : 'var(--amber)';
+        $('lblTraffic').textContent = `${fmtBytes(s.tx_bytes)} / ${fmtBytes(s.rx_bytes)}`;
+        $('lblPeerCount').textContent = s.peers.length;
+
+        const tbody = $('peerTbody');
+        tbody.innerHTML = '';
+        for (const p of s.peers) {
+          const tr = document.createElement('tr');
+          const badgeClass =
+            p.mode === 'P2P' ? 'badge-p2p' :
+            p.mode === 'Relay' ? 'badge-relay' :
+            p.mode === 'Self' ? 'badge-self' : 'badge-wait';
+          const modeLabel =
+            p.mode === 'P2P' ? '⚡ P2P' :
+            p.mode === 'Relay' ? 'Relay' :
+            p.mode === 'Self' ? 'Bạn' : 'Đang nối...';
+
+          let pingHtml = '<span style="color:var(--muted)">—</span>';
+          if (p.mode === 'Self') {
+            pingHtml = '<span class="ping-good">0 ms</span>';
+          } else if (typeof p.ping_ms === 'number') {
+            const cls = p.ping_ms < 35 ? 'ping-good' : p.ping_ms < 85 ? 'ping-mid' : 'ping-bad';
+            pingHtml = `<span class="${cls}">${p.ping_ms} ms</span>`;
+          }
+
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(p.username)}</strong></td>
+            <td class="mono">${escapeHtml(p.virtual_ip)}</td>
+            <td><span class="badge ${badgeClass}">${modeLabel}</span></td>
+            <td>${pingHtml}</td>
+            <td style="text-align:right">
+              <button class="ghost" onclick="copyText('${escapeHtml(p.virtual_ip)}', 'Đã copy IP ${escapeHtml(p.virtual_ip)}')">Copy</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+      }
+
+      $('lblPublicUdp').textContent = s.my_public_udp ? `UDP: ${s.my_public_udp}` : '';
+
+      const logBox = $('logBox');
+      logBox.innerHTML = s.logs.map(l => `<div>› ${escapeHtml(l)}</div>`).join('');
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    (async function init() {
+      if (window.outerWidth > 540 || window.outerHeight > 540) {
+        try { window.resizeTo(480, 460); } catch {}
+      }
+      const savedUser = localStorage.getItem('rn_username');
+      const savedSrv = localStorage.getItem('rn_server');
+      const savedMode = localStorage.getItem('rn_conn_mode') === 'custom_server' ? 'custom_server' : 'p2p_auto';
+      const res = await fetch('/api/status').then(r => r.json());
+      $('inpUsername').value = savedUser || res.username || 'Player';
+      $('inpServer').value = savedSrv || res.server_addr || '127.0.0.1:7331';
+      $('selConnMode').value = savedMode;
+      toggleServerInput();
+      render(res);
+
+      function connectWs() {
+        const ws = new WebSocket(`ws://${location.host}/api/ws`);
+        ws.onmessage = ev => render(JSON.parse(ev.data));
+        ws.onclose = () => setTimeout(connectWs, 1500);
+      }
+      connectWs();
+    })();
+  </script>
+</body>
+</html>

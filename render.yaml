@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: radminnew-relay
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /health
